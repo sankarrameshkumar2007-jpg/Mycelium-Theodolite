@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0704 - Mycelium Theodolite</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div id="game-shell">
+    <!-- Top HUD Bar (visible during active gameplay) -->
+    <header id="hud" class="hidden" aria-label="Game HUD">
+      <div class="hud-left">
+        <span class="hud-badge" id="hud-level">Level 1 / 5</span>
+        <span class="hud-title" id="hud-level-name">Whispering Grotto</span>
+      </div>
+      <div class="hud-center">
+        <div class="hud-stat">
+          <span class="stat-label">Targets</span>
+          <span class="stat-value" id="hud-targets">0 / 3</span>
+        </div>
+        <div class="hud-stat">
+          <span class="stat-label">Score</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+        <div class="hud-stat timer-stat" id="hud-timer-box">
+          <span class="stat-label">Time</span>
+          <span class="stat-value" id="hud-timer">60.0s</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-sound" class="hud-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-pause" class="hud-btn" title="Pause (P / Esc)">Pause</button>
+        <button id="btn-restart-hud" class="hud-btn" title="Restart Level (R)">Restart</button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Stage -->
+    <main id="stage-wrap">
+      <canvas id="gameCanvas" width="960" height="600"></canvas>
+
+      <!-- Main Menu Overlay -->
+      <section id="screen-menu" class="overlay active" aria-label="Main Menu">
+        <div class="panel menu-panel">
+          <div class="project-tag">G0704</div>
+          <h1>Mycelium Theodolite</h1>
+          <p class="subtitle">
+            Calibrate the optical theodolite deep beneath the bioluminescent mushroom caverns.
+            Bounce lasers off crystal bumpers, split beams through prisms, and awaken every spore node before the toxic
+            mist closes in.
+          </p>
+          <div class="menu-actions">
+            <button id="btn-play" class="btn primary">Start Expedition</button>
+            <button id="btn-level-select" class="btn secondary">Level Select</button>
+          </div>
+          <div class="controls-card">
+            <h2>Controls</h2>
+            <div class="controls-grid">
+              <div><kbd>Mouse</kbd> Aim Theodolite</div>
+              <div><kbd>Click</kbd> / <kbd>Space</kbd> Fire Laser</div>
+              <div><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> Slide Rail</div>
+              <div><kbd>W</kbd> <kbd>S</kbd> / <kbd>↑</kbd> <kbd>↓</kbd> Fine Aim</div>
+              <div><kbd>P</kbd> / <kbd>Esc</kbd> Pause</div>
+              <div><kbd>R</kbd> Quick Restart</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Selection Overlay -->
+      <section id="screen-levels" class="overlay" aria-label="Level Selection">
+        <div class="panel levels-panel">
+          <h2>Select Cavern Level</h2>
+          <p class="panel-desc">Choose any of the five underground sectors to explore.</p>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="panel-actions">
+            <button id="btn-levels-back" class="btn secondary">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="screen-pause" class="overlay" aria-label="Paused">
+        <div class="panel compact-panel">
+          <h2>Expedition Paused</h2>
+          <p class="panel-desc" id="pause-level-info">Level 1 — Whispering Grotto</p>
+          <div class="stack-actions">
+            <button id="btn-resume" class="btn primary">Resume</button>
+            <button id="btn-pause-restart" class="btn secondary">Restart Level</button>
+            <button id="btn-pause-levels" class="btn secondary">Level Select</button>
+            <button id="btn-pause-menu" class="btn ghost">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Win Overlay -->
+      <section id="screen-win" class="overlay" aria-label="Level Complete">
+        <div class="panel compact-panel win-panel">
+          <div class="status-pill win-pill">Cavern Resonating</div>
+          <h2 id="win-title">Level Complete!</h2>
+          <div class="results-box">
+            <div class="result-row"><span>Level Score</span><strong id="win-level-score">0</strong></div>
+            <div class="result-row"><span>Time Bonus</span><strong id="win-time-bonus">+0</strong></div>
+            <div class="result-row total"><span>Total Score</span><strong id="win-total-score">0</strong></div>
+          </div>
+          <div class="stack-actions">
+            <button id="btn-next-level" class="btn primary">Next Level</button>
+            <button id="btn-win-restart" class="btn secondary">Replay Level</button>
+            <button id="btn-win-levels" class="btn ghost">Level Select</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lose Overlay -->
+      <section id="screen-lose" class="overlay" aria-label="Level Failed">
+        <div class="panel compact-panel lose-panel">
+          <div class="status-pill lose-pill">Signal Lost</div>
+          <h2>Time Expired!</h2>
+          <p class="panel-desc">The glowing spore fog overwhelmed the theodolite before all targets resonated.</p>
+          <div class="results-box">
+            <div class="result-row"><span>Targets Awakened</span><strong id="lose-targets">0 / 3</strong></div>
+            <div class="result-row"><span>Current Score</span><strong id="lose-score">0</strong></div>
+          </div>
+          <div class="stack-actions">
+            <button id="btn-lose-restart" class="btn primary">Restart Level</button>
+            <button id="btn-lose-levels" class="btn secondary">Level Select</button>
+            <button id="btn-lose-menu" class="btn ghost">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Victory Overlay -->
+      <section id="screen-victory" class="overlay" aria-label="Final Victory">
+        <div class="panel victory-panel">
+          <div class="status-pill victory-pill">Network Restored</div>
+          <h2>Final Victory!</h2>
+          <p class="subtitle">
+            All five bioluminescent mushroom caverns are humming in harmony!
+            Your precision theodolite survey reconnected the entire underground mycelium network.
+          </p>
+          <div class="results-box">
+            <div class="result-row"><span>Levels Cleared</span><strong>5 / 5</strong></div>
+            <div class="result-row total"><span>Final Score</span><strong id="victory-score">0</strong></div>
+          </div>
+          <div class="menu-actions">
+            <button id="btn-victory-replay" class="btn primary">Play Again</button>
+            <button id="btn-victory-levels" class="btn secondary">Level Select</button>
+            <button id="btn-victory-menu" class="btn ghost">Main Menu</button>
+      </section>
+    </main>
+  </div>
+
+  <script src=" game.js"></script>
+</body>
+
+</html>
