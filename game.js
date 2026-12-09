@@ -1012,7 +1012,11 @@
       ctx.save();
       ctx.translate(sh.x, sh.y);
       ctx.rotate(sh.tilt);
-      ctx.globalAlpha = glowPulse;
+      const textAlpha = ft.maxLife > 0
+        ? Math.max(0, Math.min(1, ft.life / ft.maxLife))
+        : 0;
+
+      ctx.globalAlpha = textAlpha;
 
       // Stem
       ctx.fillStyle = "#b7d9d8";
