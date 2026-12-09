@@ -1423,7 +1423,10 @@
     ctx.save();
 
     for (const pt of state.particles) {
-      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.globalAlpha = Math.max(
+        0,
+        Math.min(1, pt.life / Math.max(pt.maxLife, 0.001))
+      );
       ctx.fillStyle = pt.color;
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
