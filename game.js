@@ -948,7 +948,7 @@
     for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
       const ft = state.floatingTexts[i];
       ft.y -= 32 * dt;
-      ft.life -= dt;
+      ft.life = Math.max(0, ft.life - dt);
       if (ft.life <= 0) state.floatingTexts.splice(i, 1);
     }
 
