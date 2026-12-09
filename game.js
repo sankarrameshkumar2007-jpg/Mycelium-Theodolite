@@ -1441,7 +1441,11 @@
     ctx.textAlign = "center";
 
     for (const ft of state.floatingTexts) {
-      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      const particleAlpha = pt.maxLife > 0
+        ? Math.max(0, Math.min(1, pt.life / pt.maxLife))
+        : 0;
+
+      ctx.globalAlpha = particleAlpha;
       ctx.fillStyle = ft.color;
       ctx.shadowColor = "rgba(0,0,0,0.85)";
       ctx.shadowBlur = 4;
