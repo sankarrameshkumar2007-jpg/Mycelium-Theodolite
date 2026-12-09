@@ -1362,7 +1362,10 @@
   function drawBeamsAndEffects() {
     // Active Laser Beams
     for (const beam of state.beams) {
-      const alpha = Math.max(0, beam.life / beam.maxLife);
+      const alpha = Math.max(
+        0,
+        Math.min(1, beam.life / Math.max(beam.maxLife, 0.001))
+      );
 
       ctx.save();
       ctx.lineCap = "round";
