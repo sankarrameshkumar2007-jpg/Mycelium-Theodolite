@@ -1436,62 +1436,7 @@
 
     ctx.restore();
   }
-  {
-    // Active Laser Beams
-    for (const beam of state.beams) {
-      const alpha = Math.max(0, beam.life / beam.maxLife);
-      ctx.save();
-      ctx.lineCap = "round";
 
-      for (const seg of beam.segments) {
-        // Outer glow
-        ctx.globalAlpha = alpha * 0.75;
-        ctx.strokeStyle = seg.color;
-        ctx.shadowColor = seg.color;
-        ctx.shadowBlur = 18;
-        ctx.lineWidth = 7 * alpha + 2;
-        ctx.beginPath();
-        ctx.moveTo(seg.x1, seg.y1);
-        ctx.lineTo(seg.x2, seg.y2);
-        ctx.stroke();
-
-        // White hot core
-        ctx.globalAlpha = alpha;
-        ctx.strokeStyle = "#ffffff";
-        ctx.shadowBlur = 0;
-        ctx.lineWidth = 2.4 * alpha + 0.8;
-        ctx.beginPath();
-        ctx.moveTo(seg.x1, seg.y1);
-        ctx.lineTo(seg.x2, seg.y2);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    // Particles
-    ctx.save();
-    for (const pt of state.particles) {
-      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-      ctx.fillStyle = pt.color;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // Floating Feedback Texts
-    ctx.save();
-    ctx.font = "700 14px Segoe UI, sans-serif";
-    ctx.textAlign = "center";
-    for (const ft of state.floatingTexts) {
-      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-      ctx.fillStyle = ft.color;
-      ctx.shadowColor = "rgba(0,0,0,0.85)";
-      ctx.shadowBlur = 4;
-      ctx.fillText(ft.text, ft.x, ft.y);
-    }
-    ctx.restore();
-  }
 
   function drawAimReticle() {
     if (state.mode !== "playing" || !state.mouse.inside) return;
