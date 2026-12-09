@@ -928,8 +928,11 @@
 
     // Beams fade
     for (let i = state.beams.length - 1; i >= 0; i--) {
-      state.beams[i].life -= dt;
-      if (state.beams[i].life <= 0) state.beams.splice(i, 1);
+      state.beams[i].life = Math.max(0, state.beams[i].life - dt);
+
+      if (state.beams[i].life === 0) {
+        state.beams.splice(i, 1);
+      }
     }
 
     // Particles
