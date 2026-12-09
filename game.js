@@ -649,10 +649,16 @@
   }
 
 
+
   function spawnParticles(x, y, color, count = 14, speed = 150) {
-    for (let i = 0; i < count; i++) {
+    const MAX_PARTICLES = 250;
+    const available = Math.max(0, MAX_PARTICLES - state.particles.length);
+    const particleCount = Math.min(count, available);
+
+    for (let i = 0; i < particleCount; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = speed * (0.35 + Math.random() * 0.85);
+
       state.particles.push({
         x,
         y,
@@ -665,6 +671,7 @@
       });
     }
   }
+
 
   function spawnFloatingText(x, y, text, color) {
     state.floatingTexts.push({
