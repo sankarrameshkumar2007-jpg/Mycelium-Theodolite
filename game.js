@@ -586,48 +586,68 @@
     return segs;
   }
 
+
   function findClosestHit(ox, oy, dx, dy, ignorePrismId = -1) {
     let best = null;
+    const MIN_HIT_DISTANCE = 0.5;
+
     const consider = (hit) => {
-      if (hit && (!best || hit.t < best.t)) {
+      if (!hit || !Number.isFinite(hit.t)) return;
+      if (hit.t < MIN_HIT_DISTANCE) return;
+
+      if (!best || hit.t < best.t) {
         best = hit;
       }
     };
 
-    // Walls & borders
+    // Walls and borders
     for (const s of getWallSegments()) {
-      const h = raySegmentHit(ox, oy, dx, dy, s.x1, s.y1, s.x2, s.y2);
+      const h = raySegmentHit(
+        ox, oy, dx, dy,
+        s.x1, s.y1, s.x2, s.y2
+      );
+
       if (h) consider({ ...h, kind: "wall" });
     }
 
-    // Bumpers
+    // Angled reflectors
     for (const b of state.bumpers) {
-      const h = raySegmentHit(ox, oy, dx, dy, b.x1, b.y1, b.x2, b.y2);
+      const h = raySegmentHit(
+        ox, oy, dx, dy,
+        b.x1, b.y1, b.x2, b.y2
+      );
+
       if (h) consider({ ...h, kind: "bumper", obj: b });
     }
 
-    // Prisms
+    // Beam-splitting prisms
     for (const p of state.prisms) {
       if (p.id === ignorePrismId) continue;
+
       const h = rayCircleHit(ox, oy, dx, dy, p.x, p.y, p.r);
+
       if (h) consider({ ...h, kind: "prism", obj: p });
     }
 
-    // Unlit targets (already-lit targets let beams pass cleanly)
+    // Unlit targets
     for (const tgt of state.targets) {
       if (tgt.lit) continue;
+
       const h = rayCircleHit(ox, oy, dx, dy, tgt.x, tgt.y, tgt.r);
+
       if (h) consider({ ...h, kind: "target", obj: tgt });
     }
 
     // Moving spore hazards
     for (const haz of state.hazards) {
       const h = rayCircleHit(ox, oy, dx, dy, haz.x, haz.y, haz.r);
+
       if (h) consider({ ...h, kind: "hazard", obj: haz });
     }
 
     return best;
   }
+
 
   function spawnParticles(x, y, color, count = 14, speed = 150) {
     for (let i = 0; i < count; i++) {
