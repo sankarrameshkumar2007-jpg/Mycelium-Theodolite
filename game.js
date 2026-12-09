@@ -1156,11 +1156,12 @@
       ctx.translate(0, bob);
 
       const isLit = t.lit;
+      const hitPulse = Math.max(0, Math.min(1, t.hitAnim || 0));
       const glowColor = isLit ? "#4af2c8" : "#22d3ee";
 
       // Resonance halo
       ctx.shadowColor = glowColor;
-      ctx.shadowBlur = isLit ? 26 : 14;
+      ctx.shadowBlur = (isLit ? 26 : 14) + hitPulse * 18;
 
       if (isLit) {
         ctx.strokeStyle = "rgba(74, 242, 200, 0.45)";
