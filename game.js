@@ -958,6 +958,9 @@
   function clampAim(rad) {
     const min = (-172 * Math.PI) / 180;
     const max = (-8 * Math.PI) / 180;
+
+    if (!Number.isFinite(rad)) return min;
+
     return Math.max(min, Math.min(max, rad));
   }
 
