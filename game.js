@@ -411,6 +411,7 @@
   }
 
   function loadLevel(index, keepTotalScore = false) {
+    index = Math.max(0, Math.min(LEVELS.length - 1, index));
     const level = LEVELS[index];
     state.levelIndex = index;
     if (!keepTotalScore) {
