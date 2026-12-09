@@ -674,6 +674,12 @@
 
 
   function spawnFloatingText(x, y, text, color) {
+    const MAX_FLOATING_TEXTS = 12;
+
+    if (state.floatingTexts.length >= MAX_FLOATING_TEXTS) {
+      state.floatingTexts.shift();
+    }
+
     state.floatingTexts.push({
       x,
       y,
@@ -683,7 +689,6 @@
       maxLife: 1.15,
     });
   }
-
   function fireLaser() {
     if (state.mode !== "playing" || state.player.fireCooldown > 0) return;
 
