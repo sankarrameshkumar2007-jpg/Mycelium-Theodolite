@@ -883,7 +883,7 @@
     if (state.mode !== "playing") return;
 
     const level = LEVELS[state.levelIndex];
-    state.timeLeft = Math.max(0, state.timeLeft - dt);
+    state.timeLeft = Math.max(0, Number((state.timeLeft - dt).toFixed(2)));
     if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
     if (state.player.fireCooldown > 0) state.player.fireCooldown = Math.max(0, state.player.fireCooldown - dt);
     if (state.player.recoil > 0) state.player.recoil = Math.max(0, state.player.recoil - 28 * dt);
