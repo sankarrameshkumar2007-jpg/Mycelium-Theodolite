@@ -937,8 +937,9 @@
       const pt = state.particles[i];
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
-      pt.vx *= 0.96;
-      pt.vy *= 0.96;
+      const friction = Math.pow(0.96, dt * 60);
+      pt.vx *= friction;
+      pt.vy *= friction;;
       pt.life -= dt;
       if (pt.life <= 0) state.particles.splice(i, 1);
     }
