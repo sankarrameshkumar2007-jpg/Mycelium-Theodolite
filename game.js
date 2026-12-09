@@ -59,7 +59,7 @@
         }
       }
       if (this.ctx && this.ctx.state === "suspended") {
-        this.ctx.resume().catch(() => {});
+        this.ctx.resume().catch(() => { });
       }
       return this.ctx;
     },
@@ -294,7 +294,7 @@
       if (Array.isArray(saved.cleared)) saved.cleared.forEach((id) => progress.cleared.add(id));
       if (saved.bestScores && typeof saved.bestScores === "object") progress.bestScores = saved.bestScores;
     }
-  } catch (_) {}
+  } catch (_) { }
 
   function saveProgress() {
     try {
@@ -305,7 +305,7 @@
           bestScores: progress.bestScores,
         })
       );
-    } catch (_) {}
+    } catch (_) { }
   }
 
   // Runtime Game State
@@ -374,8 +374,8 @@
         side === "floor"
           ? 45 + rng() * (CANVAS_W - 90)
           : side === "left"
-          ? 28 + rng() * 25
-          : CANVAS_W - 28 - rng() * 25;
+            ? 28 + rng() * 25
+            : CANVAS_W - 28 - rng() * 25;
       const y = side === "floor" ? FLOOR_Y + 6 + rng() * 24 : 110 + rng() * 340;
       state.bgMushrooms.push({
         x,
@@ -1322,7 +1322,88 @@
     ctx.restore();
   }
 
+
   function drawBeamsAndEffects() {
+    // Active Laser Beams
+    for (const beam of state.beams) {
+      const alpha = Math.max(0, beam.life / beam.maxLife);
+
+      ctx.save();
+      ctx.lineCap = "round";
+
+      for (const seg of beam.segments) {
+        // Outer laser glow
+        ctx.globalAlpha = alpha * 0.75;
+        ctx.strokeStyle = seg.color;
+        ctx.shadowColor = seg.color;
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 7 * alpha + 2;
+
+        ctx.beginPath();
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+        ctx.stroke();
+
+        // White-hot laser core
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = "#ffffff";
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 2.4 * alpha + 0.8;
+
+        ctx.beginPath();
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+        ctx.stroke();
+
+        // Animated energy streak
+        ctx.globalAlpha = alpha * 0.9;
+        ctx.strokeStyle = "#ffffff";
+        ctx.shadowColor = seg.color;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([12, 18]);
+        ctx.lineDashOffset = beam.life * 90;
+
+        ctx.beginPath();
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+      }
+
+      ctx.restore();
+    }
+
+    // Particles
+    ctx.save();
+
+    for (const pt of state.particles) {
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+
+    // Floating Feedback Text
+    ctx.save();
+    ctx.font = "700 14px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+
+    for (const ft of state.floatingTexts) {
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.fillStyle = ft.color;
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 4;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    }
+
+    ctx.restore();
+  }
+  {
     // Active Laser Beams
     for (const beam of state.beams) {
       const alpha = Math.max(0, beam.life / beam.maxLife);
